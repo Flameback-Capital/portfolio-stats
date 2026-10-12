@@ -17,7 +17,6 @@ dev = [
 ]
 
 [tool.ruff]
-fix = true
 preview = true
 include = ["src/**/*.py"]
 
@@ -40,7 +39,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["portfolio_actions"]
+known-first-party = ["portfolio_stats"]
 
 [project.scripts]
 portfolio-stats = "portfolio_stats:main"

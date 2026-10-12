@@ -6,14 +6,14 @@
 
 ## Commands
 
-Run from the repo root with the checked-in venv (`uv run <cmd>` is equivalent):
+Run from the repo root:
 
 ```bash
-.venv/bin/pytest -q                                    # all tests
-.venv/bin/pytest tests/test_main.py::TestVariance::test_two_point_series_returns_zero -q
-.venv/bin/ruff check .                                 # lint (fix = true: rewrites files)
-.venv/bin/ruff format .                                # format
-.venv/bin/ty check                                     # typecheck
+uv run pytest -q          # all tests
+uv run ruff check         # lint
+uv run ruff check --fix   # lint (rewrites files)
+uv run ruff format        # format
+uv run ty check           # typecheck
 ```
 
 There is no Makefile, tox, or CI.
@@ -21,9 +21,7 @@ There is no Makefile, tox, or CI.
 ## Tooling gotchas
 
 - `ruff` is scoped to `include = ["src/**/*.py"]`. `ruff check tests/` reports "No Python files found"; to lint tests pass an explicit file (`ruff check tests/test_main.py`) — directory traversal skips them.
-- `ruff` runs with `fix = true`, so `ruff check` modifies files in place.
 - `ty check` has no scoping and also checks `tests/` — keep tests type-clean.
-- `known-first-party = ["portfolio_actions"]` is stale (real package: `portfolio_stats`); fix it if you add first-party imports.
 - The console script `portfolio-stats = "portfolio_stats:main"` is broken: `portfolio_stats.main` resolves to the module, not a callable.
 
 ## Domain invariants

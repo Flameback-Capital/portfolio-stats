@@ -1,9 +1,7 @@
 import statistics
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from decimal import ROUND_HALF_EVEN, Context, Decimal
-
-DECIMAL_CONTEXT = Context(prec=28, rounding=ROUND_HALF_EVEN)
+from decimal import Decimal
 
 _ZERO = Decimal(0)
 _DAYS_PER_YEAR = Decimal(365)
@@ -14,18 +12,6 @@ class PriceSeries:
     timestamp: datetime
     value: Decimal
 
-    def __post_init__(self) -> None:
-        value = self.value
-        if isinstance(value, Decimal):
-            return
-        if not isinstance(value, bool) and isinstance(value, (int, float, str)):
-            object.__setattr__(self, "value", Decimal(str(value)))
-            return
-        raise TypeError(
-            "PriceSeries.value must be a Decimal, int, float, or str; "
-            f"got {type(self.value).__name__}"
-        )
-
     def asdict(self) -> dict:
         return {
             "Timestamp": self.timestamp.timestamp(),
@@ -34,7 +20,6 @@ class PriceSeries:
 
 
 class FinanceStatics:
-    @staticmethod
     def percent_change(inseries: list[PriceSeries]) -> list[PriceSeries]:
         result: list[PriceSeries] = []
         for i in range(len(inseries) - 1):

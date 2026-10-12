@@ -8,13 +8,19 @@ from portfolio_stats import FinanceStatics, PriceSeries
 BASE_TIME = datetime(2024, 1, 1)
 
 
-def make_series(values: list[int | float | str | Decimal]) -> list[PriceSeries]:
+def to_decimal(val: int | float | Decimal):
+    if isinstance(val, Decimal):
+        return val
+    return Decimal(str(val))
+
+
+def make_series(values: list[int | float | Decimal]) -> list[PriceSeries]:
     """Build a newest-first PriceSeries with points one day apart.
 
     ``values[0]`` is the most recent observation; later entries are older.
     """
     return [
-        PriceSeries(timestamp=BASE_TIME - timedelta(days=i), value=value)  # ty: ignore[invalid-argument-type]
+        PriceSeries(timestamp=BASE_TIME - timedelta(days=i), value=to_decimal(value))
         for i, value in enumerate(values)
     ]
 
@@ -28,24 +34,11 @@ class TestPriceSeries:
             "Value": "42.5",
         }
 
-    def test_coerces_int(self):
-        assert PriceSeries(timestamp=BASE_TIME, value=100).value == Decimal("100")  # ty: ignore[invalid-argument-type]
-
-    def test_coerces_float(self):
-        assert PriceSeries(timestamp=BASE_TIME, value=100.25).value == Decimal("100.25")  # ty: ignore[invalid-argument-type]
-
-    def test_coerces_str(self):
-        assert PriceSeries(timestamp=BASE_TIME, value="100.25").value == Decimal("100.25")  # ty: ignore[invalid-argument-type]
-
     def test_keeps_decimal(self):
         value = PriceSeries(timestamp=BASE_TIME, value=Decimal("1.5")).value
 
         assert isinstance(value, Decimal)
         assert value == Decimal("1.5")
-
-    def test_rejects_invalid_type(self):
-        with pytest.raises(TypeError):
-            PriceSeries(timestamp=BASE_TIME, value=object())  # ty: ignore[invalid-argument-type]
 
 
 class TestPercentChange:
@@ -56,9 +49,10 @@ class TestPercentChange:
             BASE_TIME,
             BASE_TIME - timedelta(days=1),
         ]
-        assert [p.value for p in result] == pytest.approx(
-            [Decimal("0.1"), Decimal(100) / Decimal(90) - 1]
-        )
+        assert [p.value for p in result] == pytest.approx([
+            Decimal("0.1"),
+            Decimal(100) / Decimal(90) - 1,
+        ])
         assert all(isinstance(p.value, Decimal) for p in result)
 
     def test_zero_previous_value_yields_zero(self):
@@ -103,7 +97,9 @@ class TestAnnualizedReturns:
         assert result == pytest.approx(Decimal("0.1"))
 
     def test_zero_days_returns_zero(self):
-        assert FinanceStatics.annualized_returns(make_series([110, 100]), days=0) == Decimal(0)
+        assert FinanceStatics.annualized_returns(
+            make_series([110, 100]), days=0
+        ) == Decimal(0)
 
     def test_empty_series_returns_zero(self):
         assert FinanceStatics.annualized_returns([], days=365) == Decimal(0)
@@ -123,7 +119,9 @@ class TestNDayReturns:
         assert result == pytest.approx(Decimal(150) / Decimal(130) - 1)
 
     def test_zero_days_returns_zero(self):
-        assert FinanceStatics.n_day_returns(make_series([150, 140]), days=0) == Decimal(0)
+        assert FinanceStatics.n_day_returns(make_series([150, 140]), days=0) == Decimal(
+            0
+        )
 
     def test_empty_series_returns_zero(self):
         assert FinanceStatics.n_day_returns([], days=2) == Decimal(0)

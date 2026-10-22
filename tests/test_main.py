@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Any, cast
 
 import pytest
 
@@ -39,6 +40,26 @@ class TestPriceSeries:
 
         assert isinstance(value, Decimal)
         assert value == Decimal("1.5")
+
+
+class TestPriceSeriesValidation:
+    @pytest.mark.parametrize(
+        ("value", "type_name"),
+        [
+            (1.5, "float"),
+            (1, "int"),
+            (True, "bool"),
+            ("1.5", "str"),
+        ],
+    )
+    def test_rejects_non_decimal_value(self, value: object, type_name: str):
+        with pytest.raises(TypeError, match=type_name):
+            PriceSeries(timestamp=BASE_TIME, value=cast(Any, value))
+
+    def test_accepts_decimal_value(self):
+        point = PriceSeries(timestamp=BASE_TIME, value=Decimal("1.5"))
+
+        assert point.value == Decimal("1.5")
 
 
 class TestPercentChange:

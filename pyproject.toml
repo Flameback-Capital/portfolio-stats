@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A python package for portfolio stats"
 readme = "README.md"
 authors = [
-    { name = "Siddhesh Agarwal", email="siddhesh@flamebackcapital.com" }
+    { name = "Siddhesh Agarwal", email = "siddhesh@flamebackcapital.com" },
 ]
 requires-python = ">=3.12"
 dependencies = []

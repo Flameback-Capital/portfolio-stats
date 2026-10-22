@@ -12,6 +12,12 @@ class PriceSeries:
     timestamp: datetime
     value: Decimal
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.value, Decimal):
+            raise TypeError(
+                f"PriceSeries.value must be a Decimal, got {type(self.value).__name__}"
+            )
+
     def asdict(self) -> dict:
         return {
             "Timestamp": self.timestamp.timestamp(),
@@ -25,7 +31,7 @@ class FinanceStatics:
         for i in range(len(inseries) - 1):
             curr = inseries[i]
             prev = inseries[i + 1]
-            new_value = curr.value / prev.value - 1 if prev.value != 0 else _ZERO
+            new_value = (curr.value / prev.value - 1) if prev.value != 0 else _ZERO
             result.append(PriceSeries(timestamp=curr.timestamp, value=new_value))
         return result
 
